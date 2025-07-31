@@ -1,0 +1,10 @@
+{
+    "name": "Utopia is there!",
+    "description": "Chilling between the rocks ...",
+    "external_url": "https://dummy.io/6",
+    "image": "ipfs://QmRbGniYYuVHDZvuf3CRJEogmi32znVGMdQwsarzrWwjZi",
+    "attributes": {
+        "apes_count": 3,
+        "moon_visible": false
+    }
+}
