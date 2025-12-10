@@ -11,19 +11,27 @@ interface IERC1155MintableBurnable {
         uint256 amount,
         bytes calldata data
     ) external;
+
     function burn(address account, uint256 id, uint256 value) external;
-        function burnBatch(address account, uint256[] calldata ids, uint256[] calldata values) external;
+
+    function burnBatch(
+        address account,
+        uint256[] calldata ids,
+        uint256[] calldata values
+    ) external;
+
     function isApprovedForAll(
         address account,
         address operator
     ) external view returns (bool);
+
     function balanceOf(
         address account,
         uint256 id
     ) external view returns (uint256);
 }
 
-contract tradeContract is Ownable, ReentrancyGuard {
+contract TradeContract is Ownable, ReentrancyGuard {
     IERC1155MintableBurnable public immutable tokenContract;
 
     // cooldown: per-address last mint timestamp (applies to minting tokens 0-2)
@@ -121,7 +129,7 @@ contract tradeContract is Ownable, ReentrancyGuard {
             emit Forged(msg.sender, 3);
             return;
         }
-    if (targetId == 4) {
+        if (targetId == 4) {
             // Using burnBatch for targetId 4: burn token 1 and token 2
             uint256[] memory ids = new uint256[](2);
             ids[0] = 1;
@@ -156,12 +164,12 @@ contract tradeContract is Ownable, ReentrancyGuard {
     }
 
     function _burnBatchFromUser(
-    address user,
-    uint256[] memory ids,
-    uint256[] memory amounts
-) internal {
-    tokenContract.burnBatch(user, ids, amounts);
-}
+        address user,
+        uint256[] memory ids,
+        uint256[] memory amounts
+    ) internal {
+        tokenContract.burnBatch(user, ids, amounts);
+    }
 
     // ----------------------
     // Burn tokens 3-6 (no return)

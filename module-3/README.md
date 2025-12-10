@@ -1,20 +1,11 @@
-# 📁 Metana Assignments – Module Tracker
+## 🧱 ERC-1155 Trade & Forge System – Module 3 Assignment
 
-This directory contains **Metana Assignments**, where each assignment is divided into multiple **self-contained modules**. Every module focuses on a specific topic or feature relevant to the assignment and includes source code, supporting documentation, and examples if applicable.
-
----
-
-## 📦 Modules
-
-### ✅ Module 3
-
----
-
-# 🧱 ERC-1155 Trade & Forge System – Module 3 Assignment
+[DEMO Website](https://module3-polygon-demo.lovable.app)
 
 This repository contains a **two-contract on-chain crafting and trading system** built using **Solidity (v0.8.27)** and **OpenZeppelin Contracts v5**. Along with a Frontend built with Vite + React for contract interaction.
 
 The system allows:
+
 - Public minting of base tokens with cooldown
 - Forging of higher-tier tokens using burn mechanics
 - Burning tokens permanently
@@ -25,18 +16,17 @@ The system allows:
 
 ## 📦 Contracts Overview
 
-| Contract | Purpose |
-|----------|---------|
-| `AModule3.sol` | Core ERC-1155 token contract |
-| `tradeContract.sol` | Game logic for minting, forging, trading, and burning |
-
----
+| Contract                                                | Purpose                                               |
+| ------------------------------------------------------- | ----------------------------------------------------- |
+| 📄 [`AModule3.sol`](./contracts/AModule3.sol)           | Core ERC-1155 token contract                          |
+| 📄 [`TradeContract.sol`](./contracts/TradeContract.sol) | Game logic for minting, forging, trading, and burning |
 
 ## 🔐 1. AModule3 – ERC-1155 Token Contract
 
 This is the core multi-token contract.
 
 ### ✅ Features
+
 - ERC-1155 multi-token standard
 - Burnable tokens
 - Supply tracking per token
@@ -45,21 +35,25 @@ This is the core multi-token contract.
 
 ### ✅ Roles
 
-| Role | Purpose |
-|------|---------|
+| Role                 | Purpose                     |
+| -------------------- | --------------------------- |
 | `DEFAULT_ADMIN_ROLE` | Full administrative control |
-| `MINTER_ROLE` | Can mint tokens |
-| `URI_SETTER_ROLE` | Can update metadata URI |
+| `MINTER_ROLE`        | Can mint tokens             |
+| `URI_SETTER_ROLE`    | Can update metadata URI     |
 
 ### ✅ Minting
+
 Only addresses with `MINTER_ROLE` can mint:
+
 ```solidity
 mint(address account, uint256 id, uint256 amount)
 mintBatch(address to, uint256[] ids, uint256[] amounts)
 ```
 
 ### ✅ Burning
+
 Any holder can burn their own tokens:
+
 ```solidity
 burn(address account, uint256 id, uint256 amount)
 burnBatch(address account, uint256[] ids, uint256[] amounts)
@@ -67,16 +61,17 @@ burnBatch(address account, uint256[] ids, uint256[] amounts)
 
 ---
 
-## ⚙️ 2. tradeContract – Version 1
+## ⚙️ 2. TradeContract – Version 1
 
 This contract controls:
+
 - Cooldown-based minting
 - On-chain forging (crafting)
 - Token trading
 - Permanent burning of forged tokens
 - Exchange rate economy
 
-The `tradeContract` **must be granted `MINTER_ROLE` on `AModule3`** so it can mint after burns.
+The `TradeContract` **must be granted `MINTER_ROLE` on `AModule3`** so it can mint after burns.
 
 ---
 
@@ -84,14 +79,14 @@ The `tradeContract` **must be granted `MINTER_ROLE` on `AModule3`** so it can mi
 
 There are exactly **7 token IDs** in the system:
 
-| ID | Type | Description |
-|----|------|-------------|
-| `0` | Base | Public mintable |
-| `1` | Base | Public mintable |
-| `2` | Base | Public mintable |
-| `3` | Forged | Crafted from `0 + 1` |
-| `4` | Forged | Crafted from `1 + 2` |
-| `5` | Forged | Crafted from `0 + 2` |
+| ID  | Type   | Description              |
+| --- | ------ | ------------------------ |
+| `0` | Base   | Public mintable          |
+| `1` | Base   | Public mintable          |
+| `2` | Base   | Public mintable          |
+| `3` | Forged | Crafted from `0 + 1`     |
+| `4` | Forged | Crafted from `1 + 2`     |
+| `5` | Forged | Crafted from `0 + 2`     |
 | `6` | Forged | Crafted from `0 + 1 + 2` |
 
 ✅ No supply limits on any token.
@@ -105,6 +100,7 @@ mintBase(uint256 id, uint256 amount)
 ```
 
 ### Rules
+
 - Only token IDs: `0`, `1`, `2`
 - Anyone can mint
 - 60-second cooldown per wallet
@@ -124,16 +120,16 @@ forge(uint256 targetId)
 ### Forge Recipes
 
 | Output | Required Burns |
-|--------|----------------|
-| `3` | `0 + 1` |
-| `4` | `1 + 2` |
-| `5` | `0 + 2` |
-| `6` | `0 + 1 + 2` |
+| ------ | -------------- |
+| `3`    | `0 + 1`        |
+| `4`    | `1 + 2`        |
+| `5`    | `0 + 2`        |
+| `6`    | `0 + 1 + 2`    |
 
 ✅ Uses batch burning for gas optimization  
 ✅ Requires operator approval  
 ❌ Tokens `3–6` cannot be forged into anything else  
-❌ No reverse crafting is possible  
+❌ No reverse crafting is possible
 
 ---
 
@@ -144,6 +140,7 @@ burnTop(uint256 id, uint256 amount)
 ```
 
 ### Rules
+
 - Only tokens `3–6` are allowed
 - Tokens are destroyed permanently
 - No rewards are given in return
@@ -159,28 +156,34 @@ tradeForBase(uint256 giveId, uint256 giveAmount, uint256 receiveId)
 ```
 
 ### Exchange Rates
+
 Admin configures the economy using:
+
 ```solidity
 setExchangeRate(giveId, receiveId, rate)
 ```
 
 Meaning:
+
 > 1 unit of giveId → rate units of receiveId
 
 Example:
+
 ```solidity
 setExchangeRate(6, 0, 5);
 ```
+
 Burning 1x token(6) gives 5x token(0).
 
 ✅ Burn + mint happens atomically  
-✅ Fully customizable economy  
+✅ Fully customizable economy
 
 ---
 
 ## 👑 7. Admin Controls
 
-Only the **owner of tradeContract** can:
+Only the **owner of TradeContract** can:
+
 - Configure exchange rates
 - Control trading routes
 - Tune the token economy
@@ -214,38 +217,42 @@ Otherwise all burn operations will revert.
 All operations are:
 ✅ Trustless  
 ✅ Non-custodial  
-✅ Fully on-chain  
+✅ Fully on-chain
 
 ---
 
 ## 🛡️ 10. Security Design
 
-| Protection | Status |
-|------------|--------|
-| Role-based access control | ✅ |
-| Operator approvals | ✅ |
-| Reentrancy protection | ✅ |
-| No reverse forging | ✅ |
-| No unrestricted minting | ✅ |
-| Admin-only rate control | ✅ |
+| Protection                | Status |
+| ------------------------- | ------ |
+| Role-based access control | ✅     |
+| Operator approvals        | ✅     |
+| Reentrancy protection     | ✅     |
+| No reverse forging        | ✅     |
+| No unrestricted minting   | ✅     |
+| Admin-only rate control   | ✅     |
 
 ---
 
 ## 🚀 11. Deployment Steps
 
 1. Deploy `AModule3`
+
    - Assign `DEFAULT_ADMIN_ROLE`
    - Assign `MINTER_ROLE` later
 
-2. Deploy `tradeContract`
+2. Deploy `TradeContract`
+
    - Pass the ERC-1155 contract address
 
 3. Grant minting rights:
+
 ```solidity
 grantRole(MINTER_ROLE, tradeContract)
 ```
 
 4. Users approve:
+
 ```solidity
 setApprovalForAll(tradeContract, true)
 ```
@@ -256,11 +263,12 @@ setApprovalForAll(tradeContract, true)
 
 ## 🧾 Versioning
 
-- ✅ **tradeContract – Version 1**
+- ✅ **TradeContract – Version 1**
 - ✅ Batch burning enabled
 - ✅ Production-ready baseline
 
 Future upgrades may include:
+
 - Batch forging
 - Batch trading
 - Signature-based minting
@@ -280,6 +288,7 @@ This system delivers a **fully on-chain, gas-optimized crafting and trading econ
 - Hardened security model
 
 Ideal for:
+
 - Web3 games
 - NFT crafting systems
 - On-chain economies
